@@ -1,0 +1,32 @@
+{
+  "id": "yandex-cloud-provider-02",
+  "seq": "02",
+  "title": "Create yc component directory structure",
+  "status": "pending",
+  "depends_on": ["01"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    "AGENTS.md",
+    "platform/src/components/aws/helpers/provider.ts"
+  ],
+  "reference_files": [
+    "platform/src/components/cloudflare/index.ts"
+  ],
+  "acceptance_criteria": [
+    "Directory platform/src/components/yc/ exists",
+    "Directory platform/src/components/yc/helpers/ exists",
+    "Placeholder files created for planned components"
+  ],
+  "deliverables": [
+    "platform/src/components/yc/.gitkeep",
+    "platform/src/components/yc/helpers/.gitkeep"
+  ],
+  "verification": {
+    "commands": [
+      "ls -la platform/src/components/yc/",
+      "ls -la platform/src/components/yc/helpers/"
+    ],
+    "expected": "Directories exist with .gitkeep files"
+  }
+}

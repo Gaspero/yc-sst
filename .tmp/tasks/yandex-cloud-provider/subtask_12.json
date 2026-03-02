@@ -1,0 +1,31 @@
+{
+  "id": "yandex-cloud-provider-12",
+  "seq": "12",
+  "title": "Implement yc.Dns component",
+  "status": "pending",
+  "depends_on": ["05"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    "platform/src/components/linkable.ts"
+  ],
+  "reference_files": [
+    "platform/src/components/aws/index.ts"
+  ],
+  "acceptance_criteria": [
+    "Dns component creates yandex.DnsZone and DnsRecordSet resources",
+    "Component supports record configuration",
+    "Component is linkable for other resources",
+    "TypeScript compiles without errors"
+  ],
+  "deliverables": [
+    "platform/src/components/yc/dns.ts",
+    "platform/src/components/yc/index.ts (updated)"
+  ],
+  "verification": {
+    "commands": [
+      "cd platform && bun run build"
+    ],
+    "expected": "Build succeeds, Dns exported"
+  }
+}

@@ -1,6 +1,7 @@
 export * as aws from "./aws/index.js";
 export * as cloudflare from "./cloudflare/index.js";
 export * as vercel from "./vercel/index.js";
+export * as yc from "./yc/index.js";
 export * from "./secret.js";
 export * from "./linkable.js";
 /**

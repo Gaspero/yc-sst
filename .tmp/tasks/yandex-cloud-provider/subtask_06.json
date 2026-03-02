@@ -1,0 +1,32 @@
+{
+  "id": "yandex-cloud-provider-06",
+  "seq": "06",
+  "title": "Implement yc.StorageBucket component",
+  "status": "pending",
+  "depends_on": ["05"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    "platform/src/components/aws/bucket.ts",
+    "platform/src/components/linkable.ts"
+  ],
+  "reference_files": [
+    "platform/src/components/cloudflare/index.ts"
+  ],
+  "acceptance_criteria": [
+    "StorageBucket component creates yandex.StorageBucket resource",
+    "Component follows SST patterns (args, opts)",
+    "Component is linkable for other resources",
+    "TypeScript compiles without errors"
+  ],
+  "deliverables": [
+    "platform/src/components/yc/storage-bucket.ts",
+    "platform/src/components/yc/index.ts (updated)"
+  ],
+  "verification": {
+    "commands": [
+      "cd platform && bun run build"
+    ],
+    "expected": "Build succeeds, StorageBucket exported"
+  }
+}

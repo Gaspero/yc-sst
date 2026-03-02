@@ -1,0 +1,27 @@
+{
+  "id": "yandex-cloud-provider-05",
+  "seq": "05",
+  "title": "Update main components/index.ts to export yc",
+  "status": "pending",
+  "depends_on": ["04"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    "platform/src/components/index.ts"
+  ],
+  "reference_files": [],
+  "acceptance_criteria": [
+    "yc namespace is exported from main index.ts",
+    "Export follows existing pattern (aws, cloudflare, etc.)",
+    "TypeScript compiles without errors"
+  ],
+  "deliverables": [
+    "platform/src/components/index.ts (modified)"
+  ],
+  "verification": {
+    "commands": [
+      "cd platform && bun run build"
+    ],
+    "expected": "Build succeeds, yc export accessible"
+  }
+}

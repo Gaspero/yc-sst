@@ -1,0 +1,28 @@
+{
+  "id": "yandex-cloud-provider-04",
+  "seq": "04",
+  "title": "Create yc/index.ts exports",
+  "status": "pending",
+  "depends_on": ["03"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    "platform/src/components/aws/index.ts",
+    "platform/src/components/cloudflare/index.ts"
+  ],
+  "reference_files": [],
+  "acceptance_criteria": [
+    "index.ts exports all yc components namespace",
+    "Exports follow pattern from AWS/Cloudflare providers",
+    "Placeholder exports for planned components exist"
+  ],
+  "deliverables": [
+    "platform/src/components/yc/index.ts"
+  ],
+  "verification": {
+    "commands": [
+      "cd platform && bun run build"
+    ],
+    "expected": "Build succeeds, index.ts compiles"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "yandex-cloud-provider-16",
+  "seq": "16",
+  "title": "Create example app in examples/yc-tanstack-start/",
+  "status": "pending",
+  "depends_on": ["13", "15"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "platform/src/components/yc/tan-stack-start.ts"
+  ],
+  "acceptance_criteria": [
+    "Example app uses yc.TanStackStart component",
+    "sst.config.ts is properly configured for Yandex Cloud",
+    "package.json has required dependencies",
+    "Basic TanStack Start app structure exists"
+  ],
+  "deliverables": [
+    "examples/yc-tanstack-start/sst.config.ts",
+    "examples/yc-tanstack-start/package.json",
+    "examples/yc-tanstack-start/app/",
+    "examples/yc-tanstack-start/app/routes/index.tsx"
+  ],
+  "verification": {
+    "commands": [
+      "cd examples/yc-tanstack-start && bun install",
+      "cd platform && bun run build"
+    ],
+    "expected": "Dependencies install, platform builds"
+  }
+}

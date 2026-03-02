@@ -1,0 +1,31 @@
+{
+  "id": "yandex-cloud-provider-11",
+  "seq": "11",
+  "title": "Implement yc.Vpc component",
+  "status": "pending",
+  "depends_on": ["05"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    "platform/src/components/linkable.ts"
+  ],
+  "reference_files": [
+    "platform/src/components/aws/index.ts"
+  ],
+  "acceptance_criteria": [
+    "Vpc component creates yandex.VpcNetwork and VpcSubnet resources",
+    "Component supports subnet configuration",
+    "Component is linkable for other resources",
+    "TypeScript compiles without errors"
+  ],
+  "deliverables": [
+    "platform/src/components/yc/vpc.ts",
+    "platform/src/components/yc/index.ts (updated)"
+  ],
+  "verification": {
+    "commands": [
+      "cd platform && bun run build"
+    ],
+    "expected": "Build succeeds, Vpc exported"
+  }
+}

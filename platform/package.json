@@ -32,6 +32,7 @@
     "@pulumi/random": "4.16.6",
     "@pulumi/tls": "5.0.1",
     "@pulumiverse/vercel": "1.11.0",
+    "@pulumi/yandex": "0.13.0",
     "@smithy/smithy-client": "2.1.18",
     "@tsconfig/node18": "18.2.2",
     "@types/node": "^22.10.0",

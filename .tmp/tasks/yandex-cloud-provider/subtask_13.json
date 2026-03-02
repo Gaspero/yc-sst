@@ -1,0 +1,34 @@
+{
+  "id": "yandex-cloud-provider-13",
+  "seq": "13",
+  "title": "Implement yc.TanStackStart component",
+  "status": "pending",
+  "depends_on": ["10", "11"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    "platform/src/components/aws/tan-stack-start.ts",
+    "platform/src/components/aws/ssr-site.ts"
+  ],
+  "reference_files": [
+    "platform/src/components/linkable.ts",
+    "platform/src/components/link.ts"
+  ],
+  "acceptance_criteria": [
+    "TanStackStart component extends SSR site patterns",
+    "Component deploys to ServerlessContainer",
+    "Component handles static assets via StorageBucket",
+    "Component integrates with ALB for load balancing",
+    "TypeScript compiles without errors"
+  ],
+  "deliverables": [
+    "platform/src/components/yc/tan-stack-start.ts",
+    "platform/src/components/yc/index.ts (updated)"
+  ],
+  "verification": {
+    "commands": [
+      "cd platform && bun run build"
+    ],
+    "expected": "Build succeeds, TanStackStart exported"
+  }
+}

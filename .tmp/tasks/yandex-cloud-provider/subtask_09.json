@@ -1,0 +1,31 @@
+{
+  "id": "yandex-cloud-provider-09",
+  "seq": "09",
+  "title": "Implement yc.ContainerRegistry component",
+  "status": "pending",
+  "depends_on": ["07"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    "platform/src/components/linkable.ts"
+  ],
+  "reference_files": [
+    "platform/src/components/aws/index.ts"
+  ],
+  "acceptance_criteria": [
+    "ContainerRegistry component creates yandex.ContainerRegistry resource",
+    "Component follows SST patterns (args, opts)",
+    "Component is linkable for ServerlessContainer",
+    "TypeScript compiles without errors"
+  ],
+  "deliverables": [
+    "platform/src/components/yc/container-registry.ts",
+    "platform/src/components/yc/index.ts (updated)"
+  ],
+  "verification": {
+    "commands": [
+      "cd platform && bun run build"
+    ],
+    "expected": "Build succeeds, ContainerRegistry exported"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "yandex-cloud-provider-14",
+  "seq": "14",
+  "title": "Implement yc.StaticSite component",
+  "status": "pending",
+  "depends_on": ["06"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    "platform/src/components/linkable.ts"
+  ],
+  "reference_files": [
+    "platform/src/components/aws/index.ts"
+  ],
+  "acceptance_criteria": [
+    "StaticSite component uses StorageBucket for hosting",
+    "Component supports custom domain via Dns",
+    "Component is linkable for other resources",
+    "TypeScript compiles without errors"
+  ],
+  "deliverables": [
+    "platform/src/components/yc/static-site.ts",
+    "platform/src/components/yc/index.ts (updated)"
+  ],
+  "verification": {
+    "commands": [
+      "cd platform && bun run build"
+    ],
+    "expected": "Build succeeds, StaticSite exported"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "yandex-cloud-provider-15",
+  "seq": "15",
+  "title": "Update config.ts to support yandex as home provider",
+  "status": "pending",
+  "depends_on": ["05"],
+  "parallel": true,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    "platform/src/config.ts"
+  ],
+  "reference_files": [],
+  "acceptance_criteria": [
+    "config.ts accepts 'yandex' as valid home provider",
+    "Yandex Cloud credential handling is implemented",
+    "TypeScript compiles without errors"
+  ],
+  "deliverables": [
+    "platform/src/config.ts (modified)"
+  ],
+  "verification": {
+    "commands": [
+      "cd platform && bun run build"
+    ],
+    "expected": "Build succeeds, 'yandex' accepted as provider"
+  }
+}

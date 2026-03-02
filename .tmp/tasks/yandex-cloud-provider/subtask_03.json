@@ -1,0 +1,29 @@
+{
+  "id": "yandex-cloud-provider-03",
+  "seq": "03",
+  "title": "Create yc provider helper (helpers/provider.ts)",
+  "status": "pending",
+  "depends_on": ["02"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    "platform/src/components/aws/helpers/provider.ts"
+  ],
+  "reference_files": [
+    "platform/src/components/cloudflare/index.ts"
+  ],
+  "acceptance_criteria": [
+    "provider.ts exports a provider helper function or object",
+    "Helper retrieves Yandex Cloud credentials from environment",
+    "TypeScript compiles without errors"
+  ],
+  "deliverables": [
+    "platform/src/components/yc/helpers/provider.ts"
+  ],
+  "verification": {
+    "commands": [
+      "cd platform && bun run build"
+    ],
+    "expected": "Build succeeds, provider.ts compiles"
+  }
+}

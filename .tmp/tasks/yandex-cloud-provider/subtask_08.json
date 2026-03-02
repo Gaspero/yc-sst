@@ -1,0 +1,30 @@
+{
+  "id": "yandex-cloud-provider-08",
+  "seq": "08",
+  "title": "Implement yc.Function component",
+  "status": "pending",
+  "depends_on": ["06", "07"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    "platform/src/components/aws/function.ts",
+    "platform/src/components/linkable.ts"
+  ],
+  "reference_files": [],
+  "acceptance_criteria": [
+    "Function component creates yandex.Function resource",
+    "Component supports code assets and runtime config",
+    "Component integrates with ServiceAccount for permissions",
+    "TypeScript compiles without errors"
+  ],
+  "deliverables": [
+    "platform/src/components/yc/function.ts",
+    "platform/src/components/yc/index.ts (updated)"
+  ],
+  "verification": {
+    "commands": [
+      "cd platform && bun run build"
+    ],
+    "expected": "Build succeeds, Function exported"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "yandex-cloud-provider-10",
+  "seq": "10",
+  "title": "Implement yc.ServerlessContainer component",
+  "status": "pending",
+  "depends_on": ["08", "09"],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    "platform/src/components/linkable.ts"
+  ],
+  "reference_files": [
+    "platform/src/components/aws/function.ts"
+  ],
+  "acceptance_criteria": [
+    "ServerlessContainer component creates yandex.ServerlessContainer resource",
+    "Component supports container image configuration",
+    "Component integrates with ContainerRegistry and ServiceAccount",
+    "TypeScript compiles without errors"
+  ],
+  "deliverables": [
+    "platform/src/components/yc/serverless-container.ts",
+    "platform/src/components/yc/index.ts (updated)"
+  ],
+  "verification": {
+    "commands": [
+      "cd platform && bun run build"
+    ],
+    "expected": "Build succeeds, ServerlessContainer exported"
+  }
+}

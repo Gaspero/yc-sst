@@ -1,0 +1,27 @@
+{
+  "id": "yandex-cloud-provider-01",
+  "seq": "01",
+  "title": "Add @pulumi/yandex dependency to platform/package.json",
+  "status": "pending",
+  "depends_on": [],
+  "parallel": false,
+  "suggested_agent": "CoderAgent",
+  "context_files": [
+    "platform/package.json"
+  ],
+  "reference_files": [],
+  "acceptance_criteria": [
+    "@pulumi/yandex ^0.13.0 is listed in dependencies",
+    "package.json is valid JSON",
+    "Running bun install in platform/ succeeds"
+  ],
+  "deliverables": [
+    "platform/package.json (modified)"
+  ],
+  "verification": {
+    "commands": [
+      "cd platform && bun install"
+    ],
+    "expected": "Dependency installed without errors"
+  }
+}
