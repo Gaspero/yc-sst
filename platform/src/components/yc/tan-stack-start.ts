@@ -1,42 +1,18 @@
-import {
-  ComponentResourceOptions,
-  Input,
-  Output,
-  output,
-  interpolate,
-} from "@pulumi/pulumi";
+import fs from "fs";
+import path from "path";
+import { globSync } from "glob";
+import crypto from "crypto";
+import { ComponentResourceOptions, Output, Input, output } from "@pulumi/pulumi";
 import * as yandex from "@pulumi/yandex";
 import { Component, Transform, transform } from "../component";
 import { Link } from "../link.js";
-import type { ServiceAccount } from "./service-account.js";
-import type { ContainerRegistry } from "./container-registry.js";
+import { VisibleError } from "../error.js";
+import { BaseSsrSiteArgs, buildApp } from "../base/base-ssr-site.js";
 
-export interface TanStackStartArgs {
+export interface TanStackStartArgs extends BaseSsrSiteArgs {
   /**
-   * Path to the directory where your TanStack Start app is located.
-   * This path is relative to your `sst.config.ts`.
-   * @default `"."`
-   * @example
-   * ```js
-   * {
-   *   path: "packages/web"
-   * }
-   * ```
-   */
-  path?: Input<string>;
-  /**
-   * The container image URL to deploy.
-   * This should be the full image URL including the registry.
-   * @example
-   * ```js
-   * {
-   *   image: "cr.yandex/my-registry/my-app:v1"
-   * }
-   * ```
-   */
-  image: Input<string>;
-  /**
-   * Memory in megabytes for the container. Must be aligned to 128MB.
+   * Memory allocated to the server function in megabytes.
+   * Must be aligned to 128MB.
    * @default `512`
    * @example
    * ```js
@@ -46,42 +22,35 @@ export interface TanStackStartArgs {
    * ```
    */
   memory?: Input<number>;
+  
   /**
-   * Number of CPU cores for the container.
-   * @default `1`
+   * Execution timeout for the server function in seconds.
+   * @default `"60"`
    * @example
    * ```js
    * {
-   *   cores: 2
-   * }
-   * ```
-   */
-  cores?: Input<number>;
-  /**
-   * Execution timeout in seconds (duration format) for the container.
-   * @default `"60s"`
-   * @example
-   * ```js
-   * {
-   *   timeout: "120s"
+   *   timeout: "120"
    * }
    * ```
    */
   timeout?: Input<string>;
+  
   /**
-   * Environment variables for the container.
+   * Environment variables for the function.
    * @example
    * ```js
    * {
    *   environment: {
+   *     NODE_ENV: "production",
    *     MY_VAR: "value"
    *   }
    * }
    * ```
    */
-  environment?: Input<Record<string, Input<string>>>;
+  environment?: Record<string, string>;
+  
   /**
-   * Service account to use for the container.
+   * Service account to use for the function.
    * @example
    * ```js
    * {
@@ -89,25 +58,32 @@ export interface TanStackStartArgs {
    * }
    * ```
    */
-  serviceAccount?: Input<ServiceAccount>;
-  /**
-   * [Transform](/docs/components/#transform) how this component creates its underlying
-   * resources.
-   */
-  transform?: {
-    /**
-     * Transform the Serverless Container resource.
-     */
-    container?: Transform<yandex.ServerlessContainerArgs>;
+  serviceAccount?: any;
+}
+
+export interface Plan {
+  server?: {
+    handler: string;
+    bundle: string;
+    memory?: number;
+    timeout?: string;
+    streaming?: boolean;
   };
+  assets: {
+    from: string;
+    to: string;
+    cached: boolean;
+  }[];
+  base?: string;
+  custom404?: string;
 }
 
 /**
  * The `TanStackStart` component lets you deploy a [TanStack Start](https://tanstack.com/start/latest) app to Yandex Cloud.
  *
  * :::note
- * This component deploys your TanStack Start app as a containerized serverless application.
- * You need to build and push your Docker image to Yandex Container Registry first.
+ * This component deploys your TanStack Start app as a serverless function application.
+ * It automatically builds your app and uploads it to Yandex Cloud Functions.
  * :::
  *
  * @example
@@ -115,16 +91,13 @@ export interface TanStackStartArgs {
  * #### Minimal example
  *
  * ```ts title="sst.config.ts"
- * const app = new sst.yc.TanStackStart("MyApp", {
- *   image: "cr.yandex/my-registry/my-app:v1"
- * });
+ * const app = new sst.yc.TanStackStart("MyApp");
  * ```
  *
  * #### With environment variables
  *
  * ```ts title="sst.config.ts"
  * const app = new sst.yc.TanStackStart("MyApp", {
- *   image: "cr.yandex/my-registry/my-app:v1",
  *   environment: {
  *     DATABASE_URL: "postgresql://..."
  *   }
@@ -136,7 +109,6 @@ export interface TanStackStartArgs {
  * ```ts title="sst.config.ts"
  * const sa = new sst.yc.ServiceAccount("MyServiceAccount");
  * const app = new sst.yc.TanStackStart("MyApp", {
- *   image: "cr.yandex/my-registry/my-app:v1",
  *   serviceAccount: sa
  * });
  * ```
@@ -145,102 +117,215 @@ export interface TanStackStartArgs {
  *
  * ```ts title="sst.config.ts"
  * const app = new sst.yc.TanStackStart("MyApp", {
- *   image: "cr.yandex/my-registry/my-app:v1",
  *   memory: 1024,
- *   cores: 2,
- *   timeout: "120s"
+ *   timeout: "120"
  * });
  * ```
  */
-export class TanStackStart extends Component implements Link.Linkable {
-  private container: yandex.ServerlessContainer;
+export class TanStackStart extends Component {
+  private fn!: yandex.Function;
+  private bucket!: yandex.StorageBucket;
 
   constructor(
     name: string,
-    args: TanStackStartArgs,
-    opts?: ComponentResourceOptions,
+    args: TanStackStartArgs = {},
+    opts?: ComponentResourceOptions
   ) {
     super(__pulumiType, name, args, opts);
 
     const parent = this;
 
-    const container = createContainer();
-    this.container = container;
+    const outputPath = buildApp(
+      parent,
+      name,
+      args,
+      output(args.path ?? "."),
+    );
+    const buildPlan = this.buildPlan(outputPath);
 
-    function createContainer() {
-      const serviceAccountId = args.serviceAccount
-        ? output(args.serviceAccount).apply((sa) => sa.id)
-        : undefined;
-
-      return new yandex.ServerlessContainer(
-        ...transform(
-          args?.transform?.container,
-          `${name}Container`,
-          {
-            memory: args.memory ?? 512,
-            cores: args.cores ?? 1,
-            coreFraction: 100,
-            executionTimeout: args.timeout ?? "60s",
-            serviceAccountId,
-            image: {
-              url: args.image,
-              environment: args.environment,
-            },
+    // Create storage bucket for static assets
+    this.bucket = new yandex.StorageBucket(
+      ...transform(
+        undefined,
+        `${name}Assets`,
+        {
+          acl: "public-read",
+          website: {
+            indexDocument: "index.html",
+            errorDocument: "404.html",
           },
-          { parent },
-        ),
-      );
-    }
+        },
+        { parent }
+      )
+    );
+
+    // Upload static assets and create function
+    const deploy = buildPlan.apply((plan) => {
+      // Upload static assets
+      const bucketFiles: any[] = [];
+      
+      if (plan.assets && plan.assets.length > 0) {
+        for (const asset of plan.assets) {
+          const files = globSync(asset.from, { 
+            cwd: path.join($cli.paths.root, asset.from), 
+            nodir: true,
+            dot: true
+          });
+          
+          for (const file of files) {
+            const source = path.join($cli.paths.root, asset.from, file);
+            const content = fs.readFileSync(source, 'utf-8');
+            const hash = crypto.createHash('sha256').update(content).digest('hex');
+            
+            bucketFiles.push({
+              source,
+              key: path.join(asset.to, file),
+              hash,
+              contentType: getContentType(file),
+            });
+          }
+        }
+      }
+
+      // Upload each file
+      for (const file of bucketFiles) {
+        const key = `${file.key}?v=${file.hash}`;
+        new yandex.StorageObject(
+          `${name}${file.key.replace(/\W/g, '')}`,
+          {
+            bucket: this.bucket.bucket,
+            key,
+            source: file.source,
+            contentType: file.contentType,
+          },
+          { parent }
+        );
+      }
+
+      // Create server function
+      const serverConfig = plan.server || {
+        handler: "index.handler",
+        bundle: path.join($cli.paths.root, ".output", "server"),
+        memory: args.memory ?? 512,
+        timeout: args.timeout ?? "60",
+      };
+
+      this.fn = new yandex.Function(`${name}Server`, {
+        entrypoint: serverConfig.handler,
+        memory: serverConfig.memory ?? 512,
+        executionTimeout: serverConfig.timeout,
+        environment: args.environment,
+        serviceAccountId: args.serviceAccount?.id,
+        runtime: "nodejs18",
+        userHash: Date.now().toString(),
+      });
+
+      // Give function read access to bucket
+      new yandex.FunctionIamBinding(`${name}BucketRead`, {
+        functionId: this.fn.id,
+        members: ["system:allUsers"],
+        role: "storage.viewer",
+      }, { parent });
+
+      return { bucketFiles };
+    });
+
+    this.registerOutputs({
+      url: this.bucket.websiteEndpoint,
+    });
   }
 
-  /**
-   * When you link the app to another resource, you can access the app's
-   * properties.
-   *
-   * @internal
-   */
-  getSSTLink() {
-    return {
-      properties: {
-        id: this.container.id,
-        name: this.container.name,
-        url: this.container.url,
-      },
-    };
+  protected buildPlan(outputPath: Output<string>): Output<Plan> {
+    return outputPath.apply((outputPath) => {
+      // Check if this is a Nitro project with aws-lambda preset
+      const nitroPath = path.join(outputPath, ".output", "nitro.json");
+      if (!fs.existsSync(nitroPath)) {
+        throw new VisibleError(
+          "No Nitro configuration found. Make sure you're using a Nitro-based SSR framework."
+        );
+      }
+
+      const nitro = JSON.parse(fs.readFileSync(nitroPath, "utf-8"));
+
+      if (nitro.preset !== "aws-lambda") {
+        throw new VisibleError(
+          `Unsupported Nitro preset: "${nitro.preset}". aws-lambda preset is required for Yandex Cloud Serverless Functions.`
+        );
+      }
+
+      const serverOutputPath = path.join(outputPath, ".output", "server");
+
+      // Extract base path if configured
+      let basepath;
+      try {
+        const serverNitroChunk = fs.readFileSync(
+          path.join(serverOutputPath, "chunks", "_", "server.mjs"),
+          "utf-8"
+        );
+        basepath = serverNitroChunk.match(/ROUTER_BASEPATH = "(.*)"/)?.[1];
+      } catch (e) {
+        // No base path configured
+      }
+
+      // Remove conflicting directories from static assets
+      const publicDir = path.join(outputPath, ".output", "public");
+      if (fs.existsSync(path.join(publicDir, "_server"))) {
+        fs.rmSync(path.join(publicDir, "_server"), {
+          recursive: true,
+          force: true,
+        });
+      }
+
+      return {
+        base: basepath,
+        server: {
+          handler: "index.handler",
+          bundle: serverOutputPath,
+          memory: 512,
+          timeout: "60",
+          streaming: nitro?.config?.awsLambda?.streaming === true,
+        },
+        assets: [
+          {
+            from: path.join(".output", "public"),
+            to: "",
+            cached: true,
+          },
+        ],
+      };
+    });
   }
 
-  /**
-   * The ID of the container.
-   */
-  public get id(): Output<string> {
-    return this.container.id;
-  }
-
-  /**
-   * The name of the container.
-   */
-  public get name(): Output<string> {
-    return this.container.name;
-  }
-
-  /**
-   * The URL of the container.
-   */
   public get url(): Output<string> {
-    return this.container.url;
+    return this.bucket.websiteEndpoint;
   }
 
-  /**
-   * The underlying [resources](/docs/components/#nodes) this component creates.
-   */
   public get nodes() {
     return {
-      /**
-       * The Yandex Cloud Serverless Container.
-       */
-      container: this.container,
+      function: this.fn,
+      bucket: this.bucket,
     };
   }
+}
+
+function getContentType(filename: string): string {
+  const ext = path.extname(filename).toLowerCase();
+  const types: { [key: string]: string } = {
+    ".html": "text/html",
+    ".css": "text/css",
+    ".js": "application/javascript",
+    ".json": "application/json",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".gif": "image/gif",
+    ".svg": "image/svg+xml",
+    ".ico": "image/x-icon",
+    ".txt": "text/plain",
+    ".woff": "font/woff",
+    ".woff2": "font/woff2",
+  };
+  return types[ext] || "application/octet-stream";
 }
 
 const __pulumiType = "sst:yc:TanStackStart";
