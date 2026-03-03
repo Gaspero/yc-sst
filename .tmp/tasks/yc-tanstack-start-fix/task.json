@@ -1,0 +1,55 @@
+{
+  "id": "yc-tanstack-start-fix",
+  "name": "Yandex Cloud TanStackStart Component Fixes",
+  "status": "active",
+  "objective": "Convert TanStackStart component from container-based to function-based deployment with proper zip bundling for server function code",
+  "context_files": [
+    ".opencode/context/core/standards/code-quality.md",
+    ".opencode/context/core/standards/security-patterns.md",
+    ".opencode/context/core/workflows/component-development.md"
+  ],
+  "reference_files": [
+    "platform/src/components/yc/tan-stack-start.ts",
+    "platform/src/components/base/base-ssr-site.ts",
+    "platform/package.json"
+  ],
+  "exit_criteria": [
+    "All fixes implemented and tested",
+    "TanStackStart component deploys successfully to Yandex Cloud",
+    "Zip bundling working correctly",
+    "Static assets glob issue resolved",
+    "No orphaned files remain"
+  ],
+  "subtask_count": 4,
+  "completed_count": 0,
+  "created_at": "2026-03-03T00:00:00Z",
+  "bounded_context": "yandex-cloud",
+  "module": "@sst/platform",
+  "vertical_slice": "serverless-deployment",
+  "contracts": [
+    {
+      "type": "component",
+      "name": "TanStackStart",
+      "path": "platform/src/components/yc/tan-stack-start.ts",
+      "status": "needs-fix",
+      "description": "Yandex Cloud TanStackStart component with zip bundling"
+    }
+  ],
+  "design_components": [],
+  "related_adrs": [],
+  "rice_score": {
+    "reach": 1000,
+    "impact": 3,
+    "confidence": 95,
+    "effort": 3,
+    "score": 950
+  },
+  "wsjf_score": {
+    "business_value": 9,
+    "time_criticality": 10,
+    "risk_reduction": 8,
+    "job_size": 3,
+    "score": 7.7
+  },
+  "release_slice": "critical-fix"
+}

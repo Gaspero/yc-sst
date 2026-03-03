@@ -1,0 +1,45 @@
+{
+  "id": "yc-tanstack-start-fix-04",
+  "seq": "04",
+  "title": "Test deployment to actual Yandex Cloud environment",
+  "status": "pending",
+  "depends_on": ["02", "03"],
+  "parallel": false,
+  "suggested_agent": "test-engineer",
+  "context_files": [
+    {
+      "path": ".opencode/context/core/standards/testing.md",
+      "lines": "1-50",
+      "reason": "Testing standards for cloud deployments"
+    },
+    {
+      "path": ".opencode/context/core/workflows/deployment-workflow.md",
+      "lines": "1-40",
+      "reason": "Deployment testing workflow"
+    }
+  ],
+  "reference_files": [
+    "examples/yc-tanstack-start/sst.config.ts",
+    "examples/yc-tanstack-start/package.json",
+    "platform/src/components/yc/tan-stack-start.ts"
+  ],
+  "acceptance_criteria": [
+    "Deploy TanStackStart example to Yandex Cloud successfully",
+    "Verify zip bundling works correctly",
+    "Test static assets serve properly",
+    "Confirm server function executes without errors",
+    "Validate all component functionality in production environment"
+  ],
+  "deliverables": [
+    "Successful deployment to Yandex Cloud",
+    "Functional TanStackStart application",
+    "Verification of zip bundling and static assets",
+    "Test results and deployment logs"
+  ],
+  "bounded_context": "yandex-cloud",
+  "module": "@sst/platform",
+  "vertical_slice": "deployment-testing",
+  "contracts": [],
+  "design_components": [],
+  "related_adrs": []
+}

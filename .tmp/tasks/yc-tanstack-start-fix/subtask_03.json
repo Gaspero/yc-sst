@@ -1,0 +1,36 @@
+{
+  "id": "yc-tanstack-start-fix-03",
+  "seq": "03",
+  "title": "Fix globSync usage for static assets",
+  "status": "pending",
+  "depends_on": ["01"],
+  "parallel": true,
+  "suggested_agent": "coder-agent",
+  "context_files": [
+    {
+      "path": ".opencode/context/core/standards/code-quality.md",
+      "lines": "30-80",
+      "reason": "File system operations and glob patterns"
+    }
+  ],
+  "reference_files": [
+    "platform/src/components/yc/tan-stack-start.ts"
+  ],
+  "acceptance_criteria": [
+    "Correct globSync cwd parameter (should be project root, not asset.from)",
+    "Static assets are properly discovered and uploaded",
+    "No path resolution errors",
+    "Maintains existing functionality for asset caching and serving"
+  ],
+  "deliverables": [
+    "Fixed globSync usage in tan-stack-start.ts line 169",
+    "Proper static asset discovery from project root",
+    "Corrected path resolution for asset uploads"
+  ],
+  "bounded_context": "yandex-cloud",
+  "module": "@sst/platform",
+  "vertical_slice": "static-assets",
+  "contracts": [],
+  "design_components": [],
+  "related_adrs": []
+}

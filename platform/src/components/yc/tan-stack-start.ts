@@ -2,7 +2,9 @@ import fs from "fs";
 import path from "path";
 import { globSync } from "glob";
 import crypto from "crypto";
-import { ComponentResourceOptions, Output, Input, output } from "@pulumi/pulumi";
+import archiver from "archiver";
+import { glob } from "glob";
+import { ComponentResourceOptions, Output, Input, output, asset as pulumiAsset } from "@pulumi/pulumi";
 import * as yandex from "@pulumi/yandex";
 import { Component, Transform, transform } from "../component";
 import { Link } from "../link.js";
@@ -167,7 +169,7 @@ export class TanStackStart extends Component {
       if (plan.assets && plan.assets.length > 0) {
         for (const asset of plan.assets) {
           const files = globSync(asset.from, { 
-            cwd: path.join($cli.paths.root, asset.from), 
+            cwd: $cli.paths.root,
             nodir: true,
             dot: true
           });
@@ -202,7 +204,7 @@ export class TanStackStart extends Component {
         );
       }
 
-      // Create server function
+      // Create server function with zip bundling
       const serverConfig = plan.server || {
         handler: "index.handler",
         bundle: path.join($cli.paths.root, ".output", "server"),
@@ -210,15 +212,68 @@ export class TanStackStart extends Component {
         timeout: args.timeout ?? "60",
       };
 
+      // Create zip file from server bundle
+      const zipPath = path.resolve(
+        $cli.paths.work,
+        "artifacts",
+        name,
+        "server-code.zip",
+      );
+
+      // Function to create the zip file
+      const createZip = () => {
+        return new Promise<string>((resolve, reject) => {
+          fs.promises.mkdir(path.dirname(zipPath), {
+            recursive: true,
+          }).then(() => {
+            const ws = fs.createWriteStream(zipPath);
+            const archive = archiver("zip", {
+              // Ensure deterministic zip file hashes
+              statConcurrency: 1,
+            });
+            archive.on("warning", reject);
+            archive.on("error", reject);
+            ws.once("close", () => {
+              resolve(zipPath);
+            });
+            archive.pipe(ws);
+
+            // Add all files from the server bundle directory
+            const files = globSync("**", {
+              cwd: serverConfig.bundle,
+              dot: true,
+            });
+
+            files.sort((a: string, b: string) => a.localeCompare(b));
+            for (const file of files) {
+              const filePath = path.join(serverConfig.bundle, file);
+              archive.file(filePath, {
+                name: file,
+                date: new Date(0),
+              });
+            }
+
+            archive.finalize();
+          }).catch(reject);
+        });
+      };
+
+      // Create the function with zip content
       this.fn = new yandex.Function(`${name}Server`, {
         entrypoint: serverConfig.handler,
         memory: serverConfig.memory ?? 512,
         executionTimeout: serverConfig.timeout,
         environment: args.environment,
         serviceAccountId: args.serviceAccount?.id,
-        runtime: "nodejs18",
+        runtime: "nodejs22",
         userHash: Date.now().toString(),
+        content: {
+          zipFilename: zipPath,
+        },
       });
+
+      // Trigger zip creation (this will happen during deployment)
+      createZip();
 
       // Give function read access to bucket
       new yandex.FunctionIamBinding(`${name}BucketRead`, {

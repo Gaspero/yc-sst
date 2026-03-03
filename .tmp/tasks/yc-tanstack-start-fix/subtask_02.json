@@ -1,0 +1,44 @@
+{
+  "id": "yc-tanstack-start-fix-02",
+  "seq": "02",
+  "title": "Add zip bundling to TanStackStart component",
+  "status": "pending",
+  "depends_on": ["01"],
+  "parallel": false,
+  "suggested_agent": "coder-agent",
+  "context_files": [
+    {
+      "path": ".opencode/context/core/standards/code-quality.md",
+      "lines": "51-100",
+      "reason": "Implementation patterns for file operations"
+    },
+    {
+      "path": ".opencode/context/core/standards/security-patterns.md",
+      "lines": "1-50",
+      "reason": "Secure bundling practices"
+    }
+  ],
+  "reference_files": [
+    "platform/src/components/yc/tan-stack-start.ts",
+    "platform/package.json",
+    "platform/src/components/base/base-ssr-site.ts"
+  ],
+  "acceptance_criteria": [
+    "Import archiver package (already available in package.json)",
+    "Create zip file from server bundle directory",
+    "Replace directory bundling with FileArchive(zipPath)",
+    "Ensure proper file permissions and structure in zip",
+    "Maintain existing functionality for static assets"
+  ],
+  "deliverables": [
+    "Updated tan-stack-start.ts with zip bundling logic",
+    "Server function deployment using FileArchive instead of directory",
+    "Proper archiver import and usage"
+  ],
+  "bounded_context": "yandex-cloud",
+  "module": "@sst/platform",
+  "vertical_slice": "serverless-deployment",
+  "contracts": [],
+  "design_components": [],
+  "related_adrs": []
+}
